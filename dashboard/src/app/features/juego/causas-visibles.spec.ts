@@ -1,5 +1,5 @@
 import { Catalogo } from '../../core/api/tipos';
-import { catalogoVisible, causaVisible, celdasVisibles, muertesVisibles } from './causas-visibles';
+import { catalogoVisible, causaVisible, celdasVisibles, logroVisible, muertesVisibles } from './causas-visibles';
 
 // Prueba la excepción S-73 con sus ids reales (es lo único que este archivo hace).
 const CASA = 'la-casa-del-bosque';
@@ -62,5 +62,14 @@ describe('causas visibles (S-73)', () => {
       { x: 0, y: 0, causa: 'lava', muertes: 5 },
       { x: 1, y: 0, causa: 'lava', muertes: 1 },
     ]);
+  });
+
+  it('esconde tutorial_superado solo en La Casa del Bosque (S-74)', () => {
+    const conLogros = { ...CATALOGO, logros: [{ logroId: 'tutorial_superado', nombre: 'Tutorial superado' }, { logroId: 'otro', nombre: 'Otro' }] };
+    expect(catalogoVisible(CASA, conLogros).logros).toEqual([{ logroId: 'otro', nombre: 'Otro' }]);
+    expect(catalogoVisible('otro-juego', conLogros)).toBe(conLogros);
+    expect(logroVisible(CASA, 'tutorial_superado')).toBe(false);
+    expect(logroVisible(CASA, 'otro')).toBe(true);
+    expect(logroVisible('otro-juego', 'tutorial_superado')).toBe(true);
   });
 });

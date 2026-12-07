@@ -1,8 +1,8 @@
 import { Catalogo, CeldaMapaCalor, MuertesNivelCausa } from '../../core/api/tipos';
 
 // EXCEPCIÓN al principio 3 de DISENO_DASHBOARD.md ("nada fijo en el frontend"), por pedido del
-// equipo (S-73): en el dashboard, una causa del catálogo se muestra con otro nombre y absorbe a
-// otras causas. Solo cambia lo que se VE: la API y la base siguen guardando los ids originales.
+// equipo: en el dashboard, una causa del catálogo se muestra con otro nombre y absorbe a otras
+// causas (S-73), y algunos logros quitados del juego se esconden (S-74). Solo cambia lo que se VE: la API y la base siguen guardando los ids originales.
 // Este es el ÚNICO lugar con ids de catálogo escritos en el código Angular.
 interface AliasCausa {
   slug: string; // juego al que aplica
@@ -15,6 +15,16 @@ export const ALIAS_CAUSAS: readonly AliasCausa[] = [
   // La Casa del Bosque: "lava" se muestra como "Fuego" y suma las muertes de "fuego".
   { slug: 'la-casa-del-bosque', causa: 'lava', nombre: 'Fuego', absorbe: ['fuego'] },
 ];
+
+// Logros que el dashboard no muestra (S-74): se quitaron del juego, pero la base de ese juego
+// todavía puede tenerlos en su catálogo o en datos viejos.
+export const LOGROS_OCULTOS: readonly { slug: string; logroId: string }[] = [
+  { slug: 'la-casa-del-bosque', logroId: 'tutorial_superado' },
+];
+
+export function logroVisible(slug: string | null, logroId: string): boolean {
+  return !LOGROS_OCULTOS.some((o) => o.slug === slug && o.logroId === logroId);
+}
 
 function aliasDe(slug: string | null): readonly AliasCausa[] {
   return slug ? ALIAS_CAUSAS.filter((a) => a.slug === slug) : [];
@@ -29,12 +39,14 @@ export function causaVisible(slug: string | null, causa: string): string {
 // Las demás causas conservan su posición (y su color).
 export function catalogoVisible(slug: string | null, catalogo: Catalogo): Catalogo {
   const alias = aliasDe(slug);
-  if (alias.length === 0) {
+  const hayOcultos = catalogo.logros.some((l) => !logroVisible(slug, l.logroId));
+  if (alias.length === 0 && !hayOcultos) {
     return catalogo;
   }
   const absorbidas = new Set(alias.flatMap((a) => a.absorbe));
   return {
     ...catalogo,
+    logros: hayOcultos ? catalogo.logros.filter((l) => logroVisible(slug, l.logroId)) : catalogo.logros,
     causasMuerte: catalogo.causasMuerte
       .filter((c) => !absorbidas.has(c.causa))
       .map((c) => {

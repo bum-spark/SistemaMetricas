@@ -13,6 +13,7 @@ import { Tarjeta } from '../../../shared/ui/tarjeta/tarjeta';
 import { FILTROS_VACIOS, hayFiltros } from '../filtros';
 import { JuegoActualService } from '../juego-actual.service';
 import { FilaLogro, filasLogros, kpisLogros } from './logros-calculos';
+import { logroVisible } from '../causas-visibles';
 
 // /juegos/:slug/logros (DISENO_DASHBOARD.md §5 y §6): lista de barras horizontales con nombre,
 // descripción, jugadores y % de TODOS los logros del catálogo (también los de 0 %), con la
@@ -45,7 +46,7 @@ export class Logros {
   protected readonly filas = computed<FilaLogro[]>(() => {
     const c = this.logros.carga();
     const catalogo = this.juego.catalogo();
-    return c.estado === 'listo' && catalogo ? filasLogros(catalogo, c.datos) : [];
+    return c.estado === 'listo' && catalogo ? filasLogros(catalogo, c.datos).filter((f) => logroVisible(this.juego.slug(), f.logroId)) : [];
   });
   // Vacío solo si el juego no tiene logros en su catálogo; con logros, se muestran aunque estén en 0 %.
   protected readonly sinDatos = computed(() => this.filas().length === 0);
