@@ -87,7 +87,7 @@ export const LA_CASA_DEL_BOSQUE: DefinicionJuego = {
     niveles: NIVELES,
     causasMuerte: [
       { causa: 'fantasma', nombre: 'Fantasma' },
-      { causa: 'lava', nombre: 'Lava' },
+      { causa: 'lava', nombre: 'Fuego' },
       { causa: 'caida', nombre: 'Caída' },
       // Al final: el dashboard colorea las causas por posición, así las demás no cambian de color.
       { causa: 'fuego', nombre: 'Fuego' },
