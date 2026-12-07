@@ -7,6 +7,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { JuegosService } from '../../core/juegos/juegos.service';
 import { ES } from '../../i18n/es';
 import { Marca } from '../../shared/ui/marca/marca';
+import { filtrosAUrl, filtrosDeUrl } from '../juego/filtros';
 import { SelectorJuego } from './selector-juego';
 
 interface Seccion {
@@ -63,6 +64,13 @@ export class Marco {
   protected readonly slug = computed(() => slugDeUrl(this.url()));
   // Las secciones solo se muestran para un juego que existe en la lista del admin.
   protected readonly slugValido = computed(() => (this.juegos.porSlug(this.slug()) ? this.slug() : null));
+  // Filtros de la URL actual (fechas, build, plataforma, origen): los enlaces de las secciones los
+  // conservan para que un filtro no se pierda al cambiar de pantalla. Los parámetros propios de una
+  // vista (p. ej. nivelId o celda del mapa) no se pasan.
+  protected readonly filtrosEnUrl = computed(() => {
+    const filtros = filtrosAUrl(filtrosDeUrl(this.router.parseUrl(this.url()).queryParamMap));
+    return Object.fromEntries(Object.entries(filtros).filter(([, valor]) => valor !== null));
+  });
 
   constructor() {
     // El selector y la traducción slug → juegoId usan la lista; un error se muestra en /juegos.

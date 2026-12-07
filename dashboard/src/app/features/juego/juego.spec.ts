@@ -66,6 +66,16 @@ describe('Juego (/juegos/:slug)', () => {
     expect(limpiar.disabled).toBe(true);
   });
 
+  it('en una sección (niveles) un filtro se queda en esa sección', async () => {
+    const m = await montarVistaJuego(Vista, 'niveles');
+    const select = m.el.querySelector<HTMLSelectElement>('#filtro-plataforma')!;
+    select.value = 'android';
+    select.dispatchEvent(new Event('change'));
+    await m.asentar();
+    expect(m.router.url).toBe('/juegos/juego-uno/niveles?plataforma=android');
+    expect(m.el.querySelector('.vista')).not.toBeNull();
+  });
+
   it('cada control de la barra tiene nombre accesible', async () => {
     const m = await montarVistaJuego(Vista);
     for (const id of ['filtro-desde', 'filtro-hasta', 'filtro-build', 'filtro-plataforma', 'filtro-origen']) {

@@ -13,6 +13,7 @@
               <a
                 class="nav-item"
                 [routerLink]="rutaSeccion(seccion)"
+                [queryParams]="filtrosEnUrl()"
                 routerLinkActive="nav-item--activo"
                 [routerLinkActiveOptions]="{ exact: !seccion.ruta }"
                 ariaCurrentWhenActive="page"

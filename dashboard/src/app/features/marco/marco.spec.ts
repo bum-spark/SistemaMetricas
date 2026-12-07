@@ -79,6 +79,19 @@ describe('Marco', () => {
     expect(selector.querySelector('img')?.getAttribute('src')).toBe('/logos/juego-uno/logo.png');
   });
 
+  it('los enlaces de las secciones conservan los filtros de la URL (no los parámetros del mapa)', async () => {
+    const { el } = await montar('/juegos/juego-uno/muertes?plataforma=android&desde=2026-10-01&nivelId=nivel_a&celda=5');
+    const items = [...el.querySelectorAll<HTMLAnchorElement>('.sidebar__nav--juego a')];
+    expect(items.map((a) => a.getAttribute('href'))).toEqual([
+      '/juegos/juego-uno?desde=2026-10-01&plataforma=android',
+      '/juegos/juego-uno/progresion?desde=2026-10-01&plataforma=android',
+      '/juegos/juego-uno/niveles?desde=2026-10-01&plataforma=android',
+      '/juegos/juego-uno/muertes?desde=2026-10-01&plataforma=android',
+      '/juegos/juego-uno/logros?desde=2026-10-01&plataforma=android',
+    ]);
+    expect(el.querySelector('.sidebar__nav--juego [aria-current="page"]')?.textContent?.trim()).toBe(ES.marco.secciones.muertes);
+  });
+
   it('con un slug que no existe no muestra las secciones', async () => {
     const { el } = await montar('/juegos/no-existe');
     expect(el.querySelector('.sidebar__nav--juego')).toBeNull();
