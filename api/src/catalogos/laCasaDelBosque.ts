@@ -87,10 +87,10 @@ export const LA_CASA_DEL_BOSQUE: DefinicionJuego = {
     niveles: NIVELES,
     causasMuerte: [
       { causa: 'fantasma', nombre: 'Fantasma' },
-      { causa: 'lava', nombre: 'Fuego' },
+      { causa: 'lava', nombre: 'Lava' },
       { causa: 'caida', nombre: 'Caída' },
       // Al final: el dashboard colorea las causas por posición, así las demás no cambian de color.
-      //{ causa: 'fuego', nombre: 'Fuego' },
+      { causa: 'fuego', nombre: 'Fuego' },
     ],
     logros: [
       { logroId: 'casa_abandonada_completada', nombre: 'Casa abandonada completada', descripcion: 'Completa la casa abandonada.', nivelId: 'casa_abandonada' },
