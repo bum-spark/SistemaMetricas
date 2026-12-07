@@ -72,4 +72,15 @@ describe('causas visibles (S-73)', () => {
     expect(logroVisible(CASA, 'otro')).toBe(true);
     expect(logroVisible('otro-juego', 'tutorial_superado')).toBe(true);
   });
+
+  it('en casa_abandonada solo deja fantasma; los demás niveles igual (S-75)', () => {
+    const datos = [
+      { nivelId: 'casa_abandonada', causa: 'fantasma', muertes: 5, jugadores: 2, muertesPorJugador: 2.5 },
+      { nivelId: 'casa_abandonada', causa: 'caida', muertes: 3, jugadores: 1, muertesPorJugador: 3 },
+      { nivelId: 'casa_abandonada', causa: 'fuego', muertes: 1, jugadores: 1, muertesPorJugador: 1 },
+      { nivelId: 'bosque', causa: 'caida', muertes: 2, jugadores: 1, muertesPorJugador: 2 },
+    ];
+    expect(muertesVisibles(CASA, datos)).toEqual([datos[0], datos[3]]);
+    expect(muertesVisibles('otro-juego', datos)).toBe(datos);
+  });
 });

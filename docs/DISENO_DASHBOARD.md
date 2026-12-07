@@ -17,7 +17,8 @@
 3. **Nada fijo en el frontend.** Niveles, logros, causas de muerte y coleccionables salen del
    catálogo del juego (`GET /juegos/:juegoId`). Prohibido escribir "casa_abandonada" o
    cualquier ID de catálogo en el código Angular. Única excepción:
-   `features/juego/causas-visibles.ts` (alias de causas, S-73; logros escondidos, S-74).
+   `features/juego/causas-visibles.ts` (alias de causas, S-73; logros escondidos, S-74;
+   causas escondidas por nivel, S-75).
 4. **Siempre hay estado.** Toda vista tiene cargando (skeleton), vacío, error y datos.
 5. **Accesible por defecto.** Contraste mínimo 4.5:1 en texto, foco visible, navegable con
    teclado, y el color nunca es el único canal de información.

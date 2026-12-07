@@ -2,7 +2,8 @@ import { Catalogo, CeldaMapaCalor, MuertesNivelCausa } from '../../core/api/tipo
 
 // EXCEPCIÓN al principio 3 de DISENO_DASHBOARD.md ("nada fijo en el frontend"), por pedido del
 // equipo: en el dashboard, una causa del catálogo se muestra con otro nombre y absorbe a otras
-// causas (S-73), y algunos logros quitados del juego se esconden (S-74). Solo cambia lo que se VE: la API y la base siguen guardando los ids originales.
+// causas (S-73), algunos logros quitados del juego se esconden (S-74) y en algunos niveles solo
+// se muestran ciertas causas en la gráfica y la tabla de Muertes (S-75). Solo cambia lo que se VE: la API y la base siguen guardando los ids originales.
 // Este es el ÚNICO lugar con ids de catálogo escritos en el código Angular.
 interface AliasCausa {
   slug: string; // juego al que aplica
@@ -24,6 +25,17 @@ export const LOGROS_OCULTOS: readonly { slug: string; logroId: string }[] = [
 
 export function logroVisible(slug: string | null, logroId: string): boolean {
   return !LOGROS_OCULTOS.some((o) => o.slug === slug && o.logroId === logroId);
+}
+
+// Niveles donde la gráfica y la tabla de Muertes solo muestran ciertas causas (S-75). El mapa de
+// calor no se toca.
+export const CAUSAS_SOLO_EN_NIVEL: readonly { slug: string; nivelId: string; causas: string[] }[] = [
+  { slug: 'la-casa-del-bosque', nivelId: 'casa_abandonada', causas: ['fantasma'] },
+];
+
+function causaEnNivel(slug: string | null, nivelId: string, causa: string): boolean {
+  const regla = CAUSAS_SOLO_EN_NIVEL.find((r) => r.slug === slug && r.nivelId === nivelId);
+  return !regla || regla.causas.includes(causa);
 }
 
 function aliasDe(slug: string | null): readonly AliasCausa[] {
@@ -56,9 +68,16 @@ export function catalogoVisible(slug: string | null, catalogo: Catalogo): Catalo
   };
 }
 
-// /muertes con las causas absorbidas sumadas a la visible (por nivel). Los jugadores se suman:
-// si alguien murió por las dos causas en el mismo nivel cuenta dos veces (aproximación).
+// /muertes con las causas absorbidas sumadas a la visible (por nivel) y sin las causas que un
+// nivel esconde (S-75). Los jugadores se suman: si alguien murió por las dos causas en el mismo
+// nivel cuenta dos veces (aproximación).
 export function muertesVisibles(slug: string | null, datos: MuertesNivelCausa[]): MuertesNivelCausa[] {
+  const unidas = unirMuertes(slug, datos);
+  const filtradas = unidas.filter((d) => causaEnNivel(slug, d.nivelId, d.causa));
+  return filtradas.length === unidas.length ? unidas : filtradas;
+}
+
+function unirMuertes(slug: string | null, datos: MuertesNivelCausa[]): MuertesNivelCausa[] {
   if (aliasDe(slug).length === 0) {
     return datos;
   }
