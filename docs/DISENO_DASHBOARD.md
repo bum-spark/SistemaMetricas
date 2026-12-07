@@ -16,7 +16,8 @@
    significado (acento, estado, series de datos).
 3. **Nada fijo en el frontend.** Niveles, logros, causas de muerte y coleccionables salen del
    catálogo del juego (`GET /juegos/:juegoId`). Prohibido escribir "casa_abandonada" o
-   cualquier ID de catálogo en el código Angular.
+   cualquier ID de catálogo en el código Angular. Única excepción: los alias de causas de
+   `features/juego/causas-visibles.ts` (S-73).
 4. **Siempre hay estado.** Toda vista tiene cargando (skeleton), vacío, error y datos.
 5. **Accesible por defecto.** Contraste mínimo 4.5:1 en texto, foco visible, navegable con
    teclado, y el color nunca es el único canal de información.

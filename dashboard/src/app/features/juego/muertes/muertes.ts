@@ -21,6 +21,7 @@ import { Tarjeta } from '../../../shared/ui/tarjeta/tarjeta';
 import { FILTROS_VACIOS, hayFiltros } from '../filtros';
 import { JuegoActualService } from '../juego-actual.service';
 import { FilaMuerte, filasMuertes, kpisMuertes } from './muertes-calculos';
+import { celdasVisibles, muertesVisibles } from '../causas-visibles';
 
 // Tamaños de celda del mapa de calor, en unidades del mundo del juego (la API acepta > 0 y ≤ 1000).
 export const CELDAS_MAPA = [1, 2, 5, 10] as const;
@@ -58,7 +59,7 @@ export class Muertes {
   protected readonly filas = computed<FilaMuerte[]>(() => {
     const c = this.muertes.carga();
     const catalogo = this.juego.catalogo();
-    return c.estado === 'listo' && catalogo ? filasMuertes(catalogo, c.datos) : [];
+    return c.estado === 'listo' && catalogo ? filasMuertes(catalogo, muertesVisibles(this.juego.slug(), c.datos)) : [];
   });
   protected readonly sinDatos = computed(() => this.filas().length === 0);
   protected readonly conFiltros = computed(() => hayFiltros(this.juego.filtros()));
@@ -172,7 +173,7 @@ export class Muertes {
   protected readonly mapaError = computed(() => this.mapa.carga().estado === 'error');
   protected readonly datosMapa = computed(() => {
     const c = this.mapa.carga();
-    return c.estado === 'listo' ? c.datos : null;
+    return c.estado === 'listo' ? { ...c.datos, celdas: celdasVisibles(this.juego.slug(), c.datos.celdas) } : null;
   });
   protected readonly celdasMapa = computed(() => {
     const d = this.datosMapa();

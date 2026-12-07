@@ -7,6 +7,7 @@ import { DetalleJuego } from '../../core/api/tipos';
 import { CONFIG } from '../../core/config';
 import { JuegosService } from '../../core/juegos/juegos.service';
 import { cargaReactiva } from '../../shared/carga';
+import { catalogoVisible } from './causas-visibles';
 import { FiltrosVista, filtrosAApi, filtrosAUrl, filtrosDeUrl, filtrosIguales } from './filtros';
 
 // Estado del juego abierto en /juegos/:slug/... (se provee en el componente Juego):
@@ -35,9 +36,10 @@ export class JuegoActualService {
     return id ? this.http.get<DetalleJuego>(`${CONFIG.apiUrl}/juegos/${encodeURIComponent(id)}`) : null;
   });
   readonly detalle = this.cargaDetalle.carga;
+  // Catálogo tal como lo muestra el dashboard (con los alias de causas, S-73).
   readonly catalogo = computed(() => {
     const d = this.detalle();
-    return d.estado === 'listo' ? d.datos.catalogo : null;
+    return d.estado === 'listo' ? catalogoVisible(this.slug(), d.datos.catalogo) : null;
   });
 
   // true mientras se carga la lista de juegos (el slug aún no se puede resolver).
